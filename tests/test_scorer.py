@@ -41,6 +41,28 @@ def test_find_skills_matches_plural_forms():
     assert "r" not in find_skills("Paid Rs 500 for the course.")
 
 
+def test_find_skills_r_and_d_is_not_r():
+    # "R&D" is research & development, not the R language. It used to
+    # count as the R skill, inflating coverage for resumes and JDs
+    # that never mention R.
+    assert find_skills("Led R&D for the data team.") == []
+    assert "r" not in find_skills("Managed the R&D budget and roadmap.")
+    assert find_skills("R&D and innovation") == []
+    assert find_skills("Led R & D for the data team.") == []
+    # Genuine R still matches.
+    assert "r" in find_skills("Used Python and R daily.")
+    assert "r" in find_skills("Built models in R.")
+    assert "r" in find_skills("R&D lead who codes in R.")
+
+
+def test_analyze_r_and_d_does_not_create_r_coverage():
+    result = analyze("Led R&D for the data team.",
+                     "We need R&D experience and Python.")
+    assert "r" not in result["required_skills"]
+    assert result["matched_skills"] == []  # resume has no Python; only R&D
+    assert result["coverage"] == 0.0
+
+
 def test_find_skills_covers_newer_data_stack():
     # Skills that show up constantly in current data/AI postings but used
     # to miss entirely, costing real coverage for resumes that have them.

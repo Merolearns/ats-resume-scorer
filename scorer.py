@@ -54,11 +54,12 @@ _METRIC_PATTERNS = [
 # Multi-character skills accept one trailing "s" ("LLMs", "REST APIs",
 # "dashboards") — plurals are the norm in real resumes and job postings,
 # and the exact form used to miss entirely. Single-character skills ("r")
-# stay exact so "Rs 500" never matches.
+# stay exact so "Rs 500" never matches, and reject a following "&d" so
+# "R&D" (research & development) never counts as the R language.
 _SKILL_PATTERNS = [
     (skill, re.compile(
         r"(?<!\w)" + re.escape(skill)
-        + (r"s?(?!\w)" if len(skill) > 1 else r"(?!\w)"),
+        + (r"s?(?!\w)" if len(skill) > 1 else r"(?!\s*&\s*d)(?!\w)"),
         re.IGNORECASE,
     ))
     for skill in SKILLS
