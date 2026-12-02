@@ -41,6 +41,31 @@ def test_find_skills_matches_plural_forms():
     assert "r" not in find_skills("Paid Rs 500 for the course.")
 
 
+def test_find_skills_matches_singular_forms_of_plural_skills():
+    # Plural lexicon entries ("transformers", "notebooks") used to
+    # require the trailing "s", so the singular forms resumes actually
+    # write ("transformer models", "a Jupyter notebook") scored zero.
+    found = find_skills(
+        "Built transformer models with websocket streaming, a Jupyter "
+        "notebook workflow, embedding search, microservice APIs and a "
+        "recommendation system."
+    )
+    assert {"transformers", "websockets", "notebooks", "embeddings",
+            "microservices", "recommendation systems"} <= set(found)
+    assert "transformers" in find_skills("A transformer-based model.")
+    # Dropping the "s" must not invent skills from other words.
+    assert find_skills("The zoo has a panda exhibit.") == []
+    assert find_skills("Aw, thanks for the help.") == []
+    assert find_skills("Cleaned data with pandas on AWS.") == ["aws", "pandas"]
+    # A resume with the skills in singular form gets full coverage
+    # against a posting that names them in plural form.
+    result = analyze(
+        "Built transformer models and a recommendation system in Python.",
+        "Need transformers, recommendation systems, Python.",
+    )
+    assert result["coverage"] == 1.0
+
+
 def test_find_skills_r_and_d_is_not_r():
     # "R&D" is research & development, not the R language. It used to
     # count as the R skill, inflating coverage for resumes and JDs

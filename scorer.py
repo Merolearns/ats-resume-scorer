@@ -53,15 +53,32 @@ _METRIC_PATTERNS = [
 # waste. Behavior is identical to compiling inside the loop.
 # Multi-character skills accept one trailing "s" ("LLMs", "REST APIs",
 # "dashboards") — plurals are the norm in real resumes and job postings,
-# and the exact form used to miss entirely. Single-character skills ("r")
-# stay exact so "Rs 500" never matches, and reject a following "&d" so
-# "R&D" (research & development) never counts as the R language.
+# and the exact form used to miss entirely. The reverse matters too:
+# lexicon entries that are already plural ("transformers", "notebooks",
+# "recommendation systems") make that final "s" optional, because resumes
+# write the singular ("transformer models", "a Jupyter notebook") and the
+# required-"s" pattern scored those as zero. Dropping the "s" is skipped
+# where it would invent a different word: "-as" ("pandas" -> "panda",
+# "keras"), "-is" ("data analysis" -> "data analysi"), "-ss", very short
+# skills ("aws" -> "aw"), and dotted names ("node.js").
+# Single-character skills ("r") stay exact so "Rs 500" never matches, and
+# reject a following "&d" so "R&D" (research & development) never counts
+# as the R language.
+def _skill_pattern(skill):
+    if len(skill) == 1:
+        return r"(?<!\w)" + re.escape(skill) + r"(?!\s*&\s*d)(?!\w)"
+    if (
+        skill.endswith("s")
+        and len(skill) > 3
+        and "." not in skill
+        and not skill.endswith(("as", "is", "ss"))
+    ):
+        return r"(?<!\w)" + re.escape(skill[:-1]) + r"s?(?!\w)"
+    return r"(?<!\w)" + re.escape(skill) + r"s?(?!\w)"
+
+
 _SKILL_PATTERNS = [
-    (skill, re.compile(
-        r"(?<!\w)" + re.escape(skill)
-        + (r"s?(?!\w)" if len(skill) > 1 else r"(?!\s*&\s*d)(?!\w)"),
-        re.IGNORECASE,
-    ))
+    (skill, re.compile(_skill_pattern(skill), re.IGNORECASE))
     for skill in SKILLS
 ]
 _METRIC_COMPILED = [re.compile(pattern) for pattern in _METRIC_PATTERNS]
