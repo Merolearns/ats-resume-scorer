@@ -64,6 +64,14 @@ def test_api_analyze_rejects_non_string_inputs(client):
     assert r.status_code == 400
 
 
+def test_api_analyze_rejects_non_object_body(client):
+    # a truthy non-dict body used to 500 on payload.get
+    for payload in (["Python"], "Python", 123, True):
+        r = client.post("/api/analyze", json=payload)
+        assert r.status_code == 400
+        assert b"JSON object" in r.data
+
+
 def test_api_analyze_rejects_blank_inputs(client):
     for payload in (
         {"resume": "", "job_description": "Need Python."},

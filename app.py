@@ -57,7 +57,10 @@ def analyze_page():
 
 @app.route("/api/analyze", methods=["POST"])
 def analyze_api():
-    payload = request.get_json(force=True, silent=True) or {}
+    payload = request.get_json(force=True, silent=True)
+    if not isinstance(payload, dict):
+        # a truthy list/string/number body used to 500 on .get below
+        return jsonify({"error": "request body must be a JSON object"}), 400
     resume = payload.get("resume", "")
     jd = payload.get("job_description", "")
     if not isinstance(resume, str) or not isinstance(jd, str):
