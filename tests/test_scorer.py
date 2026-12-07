@@ -153,6 +153,18 @@ def test_count_metric_hits_counts_each_number_once():
     assert count_metric_hits("Cut load time 38% and saved $12K.") == 2
 
 
+def test_count_metric_hits_ignores_embedded_digits():
+    # "Q3"/"v2"/"FY24" digits used to become a second dedup key: the
+    # verb pattern keyed on the embedded digit while the % pattern
+    # keyed on the real number, counting one achievement twice.
+    assert count_metric_hits("Grew Q3 sales 15%.") == 1
+    assert count_metric_hits("Improved API v2 latency by 30%.") == 1
+    assert count_metric_hits("Increased FY24 revenue by 20%.") == 1
+    assert count_metric_hits("Grew Q3 sales by 200 customers.") == 1
+    assert count_metric_hits(
+        "Grew Q3 sales 15%. Improved API v2 latency by 30%.") == 2
+
+
 def test_count_metric_hits_zero_on_vague_bullets():
     text = "Responsible for dashboards. Worked with stakeholders daily."
     assert count_metric_hits(text) == 0

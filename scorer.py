@@ -119,9 +119,14 @@ def count_metric_hits(text):
     seen = set()
     for pattern in _METRIC_COMPILED:
         for match in pattern.finditer(lowered):
-            number = _NUMBER.search(match.group(0))
-            if number is None:
+            # the number a pattern is about is the last one in its
+            # match: the verb pattern can swallow a token like "Q3" or
+            # "v2" on its way to the real metric, and keying on that
+            # embedded digit would count one achievement twice
+            numbers = list(_NUMBER.finditer(match.group(0)))
+            if not numbers:
                 continue
+            number = numbers[-1]
             start = match.start() + number.start()
             seen.add((start, start + len(number.group(0))))
     return len(seen)
