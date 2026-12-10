@@ -44,7 +44,7 @@ _METRIC_PATTERNS = [
     r"\b\d+(?:\.\d+)?\s?x\b",                          # 3x faster
     r"\b(?:increased|improved|reduced|cut|grew|growing|saved|boosted|lifted|"
     r"dropped|decreased|scaled|automated|accelerated)\b.{0,40}?\b\d[\d,]*(?:\.\d+)?",
-    r"\b\d[\d,]*\s?(?:users|customers|rows|records|transactions|orders|"
+    r"\b\d[\d,]*(?:\.\d+)?\s?[kmb]?\+?\s?(?:users|customers|rows|records|transactions|orders|"
     r"requests|tickets|models|features|tables|pipelines|dashboards|reports)\b",
 ]
 

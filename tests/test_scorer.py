@@ -165,6 +165,19 @@ def test_count_metric_hits_ignores_embedded_digits():
         "Grew Q3 sales 15%. Improved API v2 latency by 30%.") == 2
 
 
+def test_count_metric_hits_counts_scaled_counts():
+    # "10k users" / "1.5M records" / "200K+ rows" are the canonical
+    # resume forms, but the noun pattern only allowed a bare integer
+    # directly before the noun, so they counted as zero.
+    assert count_metric_hits("Served 10k users.") == 1
+    assert count_metric_hits("Processed 1.5M records daily.") == 1
+    assert count_metric_hits("Cleaned 200K+ rows of transit data.") == 1
+    assert count_metric_hits(
+        "Served 10k users and processed 1.5M records.") == 2
+    assert count_metric_hits("Grew to 10k users.") == 1
+    assert count_metric_hits("Served 10000 users.") == 1
+
+
 def test_count_metric_hits_zero_on_vague_bullets():
     text = "Responsible for dashboards. Worked with stakeholders daily."
     assert count_metric_hits(text) == 0
@@ -288,5 +301,5 @@ def test_sample_pair_produces_reported_score():
         jd = f.read()
     result = analyze(resume, jd)
     # Honest regression check against the README example output
-    assert result["score"] == 61
+    assert result["score"] == 63
     assert round(result["coverage"], 2) == 0.57
