@@ -64,6 +64,14 @@ _METRIC_PATTERNS = [
 # Single-character skills ("r") stay exact so "Rs 500" never matches, and
 # reject a following "&d" so "R&D" (research & development) never counts
 # as the R language.
+# The space inside a multi-word skill matches any whitespace run: pasted
+# resumes wrap phrases across lines ("Machine\nlearning"), double-space
+# them, or carry non-breaking spaces from Word/PDF copies, and a literal
+# single space scored all of those as zero.
+def _escaped(skill):
+    return re.escape(skill).replace(r"\ ", r"\s+")
+
+
 def _skill_pattern(skill):
     if len(skill) == 1:
         return r"(?<!\w)" + re.escape(skill) + r"(?!\s*&\s*d)(?!\w)"
@@ -73,8 +81,8 @@ def _skill_pattern(skill):
         and "." not in skill
         and not skill.endswith(("as", "is", "ss"))
     ):
-        return r"(?<!\w)" + re.escape(skill[:-1]) + r"s?(?!\w)"
-    return r"(?<!\w)" + re.escape(skill) + r"s?(?!\w)"
+        return r"(?<!\w)" + _escaped(skill[:-1]) + r"s?(?!\w)"
+    return r"(?<!\w)" + _escaped(skill) + r"s?(?!\w)"
 
 
 _SKILL_PATTERNS = [

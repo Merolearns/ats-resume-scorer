@@ -41,6 +41,18 @@ def test_find_skills_matches_plural_forms():
     assert "r" not in find_skills("Paid Rs 500 for the course.")
 
 
+def test_find_skills_matches_phrases_across_whitespace():
+    # Pasted resumes wrap phrases across lines, double-space them, or
+    # carry non-breaking spaces from Word/PDF copies; a literal single
+    # space in the pattern scored "Machine\nlearning" as no skill.
+    assert "machine learning" in find_skills("Machine\nlearning engineer")
+    assert "machine learning" in find_skills("Machine  learning engineer")
+    assert "machine learning" in find_skills("Machine\u00a0learning engineer")
+    assert "power bi" in find_skills("Power\nBI dashboards")
+    # Whitespace runs cannot jump punctuation into a fake phrase.
+    assert "machine learning" not in find_skills("Machine. Learning curves.")
+
+
 def test_find_skills_matches_singular_forms_of_plural_skills():
     # Plural lexicon entries ("transformers", "notebooks") used to
     # require the trailing "s", so the singular forms resumes actually
