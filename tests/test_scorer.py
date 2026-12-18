@@ -53,6 +53,30 @@ def test_find_skills_matches_phrases_across_whitespace():
     assert "machine learning" not in find_skills("Machine. Learning curves.")
 
 
+def test_find_skills_matches_hyphenated_phrases():
+    # Hyphenated adjective forms are the norm ("machine-learning
+    # engineer") and used to miss entirely; same for the space form
+    # of hyphen/slash lexicon entries ("fine tuning", "ci-cd").
+    assert "machine learning" in find_skills("Machine-learning engineer")
+    assert "time series" in find_skills("Time-series forecasting")
+    assert "natural language processing" in find_skills(
+        "Natural-language-processing pipeline")
+    assert "machine learning" in find_skills("machine_learning models")
+    assert "fine-tuning" in find_skills("Fine tuning LLMs")
+    assert "scikit-learn" in find_skills("scikit learn models")
+    assert "a/b testing" in find_skills("A-B testing")
+    assert "ci/cd" in find_skills("CI-CD pipeline")
+    assert "ci/cd" in find_skills("CI / CD pipeline")
+    # Separators cannot jump clause punctuation into a fake phrase.
+    assert "machine learning" not in find_skills("Machine. Learning curves.")
+    assert "machine learning" not in find_skills("Machine, learning curves.")
+    assert "machine learning" not in find_skills("Machine - learning was hard.")
+    assert "machine learning" not in find_skills("machine_learning_model.py")
+    result = analyze("Machine-learning and time-series work in Python.",
+                     "Need machine learning, time series, Python.")
+    assert result["coverage"] == 1.0
+
+
 def test_find_skills_matches_singular_forms_of_plural_skills():
     # Plural lexicon entries ("transformers", "notebooks") used to
     # require the trailing "s", so the singular forms resumes actually

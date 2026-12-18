@@ -67,9 +67,17 @@ _METRIC_PATTERNS = [
 # The space inside a multi-word skill matches any whitespace run: pasted
 # resumes wrap phrases across lines ("Machine\nlearning"), double-space
 # them, or carry non-breaking spaces from Word/PDF copies, and a literal
-# single space scored all of those as zero.
+# single space scored all of those as zero. Separators are also
+# interchangeable the other way: hyphenated adjective forms are the norm
+# ("machine-learning engineer", "time-series forecasting") and the space
+# form of hyphen/slash entries ("fine tuning", "ci-cd") is just as common,
+# so space/hyphen/slash in the lexicon match a whitespace run, a single
+# unspaced - or _, or a slash with optional surrounding spaces. Clause
+# punctuation never joins a phrase ("Machine. Learning" stays a miss),
+# and a spaced hyphen is a dash, not a compound.
 def _escaped(skill):
-    return re.escape(skill).replace(r"\ ", r"\s+")
+    return re.sub(r"(?:\\ |\\-|/)+", r"(?:\\s+|[-_]|\\s*/\\s*)",
+                  re.escape(skill))
 
 
 def _skill_pattern(skill):
