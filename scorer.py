@@ -81,6 +81,12 @@ def _escaped(skill):
 
 
 def _skill_pattern(skill):
+    if skill == "postgresql":
+        # "Postgres" is the standard short name and the form most
+        # postings and resumes actually use. Match both forms under
+        # the one canonical entry, so either spelling gets credit and
+        # a text naming both is not double-counted.
+        return r"(?<!\w)postgres(?:ql)?(?!\w)"
     if len(skill) == 1:
         return r"(?<!\w)" + re.escape(skill) + r"(?!\s*&\s*d)(?!\w)"
     if (

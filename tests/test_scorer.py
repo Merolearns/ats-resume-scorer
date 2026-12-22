@@ -102,6 +102,18 @@ def test_find_skills_matches_singular_forms_of_plural_skills():
     assert result["coverage"] == 1.0
 
 
+def test_find_skills_matches_postgres_short_name():
+    # "Postgres" is the standard short name for PostgreSQL and the form
+    # most postings and resumes use, but only "postgresql" was in the
+    # lexicon, so a Postgres posting scored as naming no skills at all
+    # and the coverage row vanished from the report.
+    assert find_skills("Wrote queries in Postgres daily.") == ["postgresql"]
+    result = analyze("Wrote queries in PostgreSQL daily.",
+                     "Need Postgres experience.")
+    assert result["required_skills"] == ["postgresql"]
+    assert result["coverage"] == 1.0
+
+
 def test_find_skills_r_and_d_is_not_r():
     # "R&D" is research & development, not the R language. It used to
     # count as the R skill, inflating coverage for resumes and JDs
