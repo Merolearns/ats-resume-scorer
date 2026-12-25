@@ -87,6 +87,12 @@ def _skill_pattern(skill):
         # the one canonical entry, so either spelling gets credit and
         # a text naming both is not double-counted.
         return r"(?<!\w)postgres(?:ql)?(?!\w)"
+    if skill == "scikit-learn":
+        # "sklearn" is the package's own import name and the form
+        # most postings and resumes actually use. Match it under the
+        # one canonical entry, like Postgres above, so either form
+        # gets credit and a text naming both is not double-counted.
+        return r"(?<!\w)(?:scikit(?:\s+|[-_]|\s*/\s*)learn|sklearn)(?!\w)"
     if len(skill) == 1:
         return r"(?<!\w)" + re.escape(skill) + r"(?!\s*&\s*d)(?!\w)"
     if (

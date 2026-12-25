@@ -114,6 +114,19 @@ def test_find_skills_matches_postgres_short_name():
     assert result["coverage"] == 1.0
 
 
+def test_find_skills_matches_sklearn_alias():
+    # "sklearn" is scikit-learn's own import name and the form most
+    # postings and resumes use, but only "scikit-learn" was matched,
+    # so an sklearn posting scored as naming no such skill.
+    assert find_skills("Built models with sklearn daily.") == ["scikit-learn"]
+    assert find_skills("Built models with scikit-learn daily.") == [
+        "scikit-learn"]
+    result = analyze("Built models with sklearn daily.",
+                     "Need scikit-learn experience.")
+    assert result["required_skills"] == ["scikit-learn"]
+    assert result["coverage"] == 1.0
+
+
 def test_find_skills_r_and_d_is_not_r():
     # "R&D" is research & development, not the R language. It used to
     # count as the R skill, inflating coverage for resumes and JDs
