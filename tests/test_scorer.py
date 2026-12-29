@@ -364,3 +364,20 @@ def test_sample_pair_produces_reported_score():
     # Honest regression check against the README example output
     assert result["score"] == 63
     assert round(result["coverage"], 2) == 0.57
+
+
+def test_alias_spellings_count_under_canonical_skill():
+    # Golang, k8s, NodeJS and PowerBI used to score zero.
+    assert find_skills("Golang developer") == ["go"]
+    assert find_skills("k8s") == ["kubernetes"]
+    assert find_skills("NodeJS") == ["node.js"]
+    assert "power bi" in find_skills("PowerBI dashboards")
+    # The spaced and hyphen forms still match.
+    assert find_skills("Power BI and power-bi") == ["power bi"]
+
+
+def test_alias_and_canonical_together_count_once():
+    assert find_skills("go golang") == ["go"]
+    assert find_skills("Kubernetes (k8s)") == ["kubernetes"]
+    assert find_skills("Node.js / NodeJS") == ["node.js"]
+    assert find_skills("Power BI, PowerBI") == ["power bi"]

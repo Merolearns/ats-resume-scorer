@@ -93,6 +93,18 @@ def _skill_pattern(skill):
         # one canonical entry, like Postgres above, so either form
         # gets credit and a text naming both is not double-counted.
         return r"(?<!\w)(?:scikit(?:\s+|[-_]|\s*/\s*)learn|sklearn)(?!\w)"
+    # Common alias spellings that scored zero: "Golang", "k8s", "NodeJS",
+    # "PowerBI". Same idea as Postgres above: one canonical entry, so
+    # either form gets credit and a text naming both counts once.
+    if skill == "go":
+        return r"(?<!\w)go(?:lang)?s?(?!\w)"
+    if skill == "kubernetes":
+        return r"(?<!\w)(?:kubernetes?|k8s)(?!\w)"
+    if skill == "node.js":
+        return r"(?<!\w)node\.?jss?(?!\w)"
+    if skill == "power bi":
+        # The separator becomes optional; spaced and hyphen forms still match.
+        return r"(?<!\w)power(?:\s+|[-_]|\s*/\s*)?bis?(?!\w)"
     if len(skill) == 1:
         return r"(?<!\w)" + re.escape(skill) + r"(?!\s*&\s*d)(?!\w)"
     if (
